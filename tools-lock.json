@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "target_platform": "windows-x64",
-  "notes": "Official upstream binary sources for Windows x64 portable bundling. fetch_tools.ps1 verifies SHA-256 against upstream checksum files or pinned hashes and records exact hashes in BUILD_INFO.json.",
+  "notes": "Official upstream binary sources for Windows x64 portable bundling.",
   "tools": {
     "exiftool": {
-      "name": "ExifTool by Phil Harvey",
+      "name": "ExifTool for Windows 64-bit (Oliver Betz official package)",
       "version": "13.72",
       "license": "Artistic-1.0-Perl OR GPL-1.0-or-later",
-      "homepage": "https://exiftool.org/",
-      "url": "https://sourceforge.net/projects/exiftool/files/exiftool-13.72_64.zip/download",
-      "checksum_url": "https://exiftool.org/checksums.txt",
+      "homepage": "https://oliverbetz.de/pages/Artikel/ExifTool-for-Windows",
+      "url": "https://oliverbetz.de/cms/files/Artikel/ExifTool-for-Windows/exiftool-13.72_64.zip",
+      "checksum_url": "",
+      "sha256": "907700b071f017ca0ed011ab5238f27f5f21b6ef16a819fcce38bf3ace8b5ef1",
       "archive_filename": "exiftool-13.72_64.zip",
-      "required": true,
-      "post_extract": "Rename exiftool(-k).exe to exiftool.exe and keep exiftool_files/ alongside it in tools/exiftool/."
+      "required": true
     },
     "ffmpeg": {
       "name": "FFmpeg + FFprobe (BtbN LGPL static win64 build)",
@@ -22,8 +22,7 @@
       "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-win64-lgpl-8.1.zip",
       "checksum_url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/checksums.sha256",
       "archive_filename": "ffmpeg-n8.1-latest-win64-lgpl-8.1.zip",
-      "required": true,
-      "post_extract": "Copy bin/ffmpeg.exe, bin/ffprobe.exe, and LICENSE.txt into tools/ffmpeg/."
+      "required": true
     },
     "c2patool": {
       "name": "c2patool (Content Authenticity Initiative)",
@@ -33,8 +32,7 @@
       "url": "https://github.com/contentauth/c2patool/releases/download/c2patool-v0.29.1/c2patool-v0.29.1-x86_64-pc-windows-msvc.zip",
       "checksum_url": "",
       "archive_filename": "c2patool-v0.29.1-x86_64-pc-windows-msvc.zip",
-      "required": false,
-      "post_extract": "Copy c2patool.exe into tools/c2pa/ if present."
+      "required": false
     }
   }
 }

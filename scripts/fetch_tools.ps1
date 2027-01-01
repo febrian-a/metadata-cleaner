@@ -1,8 +1,3 @@
-<#
-.SYNOPSIS
-    Downloads and verifies official Windows x64 runtime binaries (ExifTool, FFmpeg/FFprobe LGPL, optional c2patool).
-    Fails with non-zero exit code if any required tool cannot be downloaded or verified.
-#>
 [CmdletBinding()]
 param(
     [string]$ProjectRoot = (Resolve-Path "$PSScriptRoot\..").Path
@@ -12,7 +7,6 @@ $ErrorActionPreference = "Stop"
 $LockPath = Join-Path $ProjectRoot "tools-lock.json"
 $ToolsDir = Join-Path $ProjectRoot "tools"
 $CacheDir = Join-Path $ProjectRoot "build\tool-cache"
-
 New-Item -ItemType Directory -Force -Path $ToolsDir, $CacheDir | Out-Null
 
 $Lock = Get-Content -Raw -Path $LockPath | ConvertFrom-Json
@@ -38,10 +32,10 @@ function Get-UpstreamHash {
 # 1. ExifTool Windows 64-bit
 $et = $Lock.tools.exiftool
 $etZip = Join-Path $CacheDir $et.archive_filename
-Write-Host "[fetch_tools] Downloading ExifTool $($et.version)..."
-Invoke-WebRequest -Uri $et.url -OutFile $etZip -UseBasicParsing curl.exe -fsSL -A "curl/8.4.0" -o $etZip $et.url
+Write-Host "[fetch_tools] Downloading ExifTool $($et.version) from $($et.url)..."
+Invoke-WebRequest -Uri $et.url -OutFile $etZip -UseBasicParsing
 $etHash = (Get-FileHash -Algorithm SHA256 -Path $etZip).Hash.ToLower()
-$etExpected = Get-UpstreamHash -ChecksumUrl $et.checksum_url -Filename $et.archive_filename
+$etExpected = if ($et.sha256) { $et.sha256.ToLower() } else { Get-UpstreamHash -ChecksumUrl $et.checksum_url -Filename $et.archive_filename }
 if ($etExpected -and ($etHash -ne $etExpected)) {
     throw "ExifTool SHA-256 mismatch! Expected $etExpected, got $etHash"
 }
@@ -50,14 +44,15 @@ if (Test-Path $etOut) { Remove-Item -Recurse -Force $etOut }
 $etTmp = Join-Path $CacheDir "exiftool_extract"
 if (Test-Path $etTmp) { Remove-Item -Recurse -Force $etTmp }
 Expand-Archive -Path $etZip -DestinationPath $etTmp -Force
-$etInner = Get-ChildItem -Directory -Path $etTmp | Select-Object -First 1
+$etExeFound = Get-ChildItem -Recurse -File -Filter "exiftool*.exe" -Path $etTmp | Select-Object -First 1
+if (-not $etExeFound) { throw "exiftool executable not found inside archive!" }
 New-Item -ItemType Directory -Force -Path $etOut | Out-Null
-Copy-Item -Recurse -Force (Join-Path $etInner.FullName "*") $etOut
+Copy-Item -Recurse -Force (Join-Path $etExeFound.DirectoryName "*") $etOut
 $etK = Join-Path $etOut "exiftool(-k).exe"
 $etExe = Join-Path $etOut "exiftool.exe"
-if (Test-Path $etK) { Rename-Item -Path $etK -NewName "exiftool.exe" -Force }
+if ((Test-Path $etK) -and -not (Test-Path $etExe)) { Rename-Item -Path $etK -NewName "exiftool.exe" -Force }
 if (-not (Test-Path $etExe)) { throw "exiftool.exe missing after extraction!" }
-$Manifest["exiftool"] = @{ version = $et.version; sha256_archive = $etHash; verified_upstream = [bool]$etExpected }
+$Manifest["exiftool"] = @{ version = $et.version; sha256_archive = $etHash; verified_sha256 = [bool]$etExpected }
 
 # 2. FFmpeg + FFprobe (BtbN LGPL win64 static)
 $ff = $Lock.tools.ffmpeg
@@ -80,8 +75,6 @@ Copy-Item -Force (Join-Path $ffInner.FullName "bin\ffmpeg.exe") $ffOut
 Copy-Item -Force (Join-Path $ffInner.FullName "bin\ffprobe.exe") $ffOut
 $ffLic = Join-Path $ffInner.FullName "LICENSE.txt"
 if (Test-Path $ffLic) { Copy-Item -Force $ffLic (Join-Path $ffOut "LICENSE.txt") }
-if (-not (Test-Path (Join-Path $ffOut "ffmpeg.exe"))) { throw "ffmpeg.exe missing!" }
-if (-not (Test-Path (Join-Path $ffOut "ffprobe.exe"))) { throw "ffprobe.exe missing!" }
 $Manifest["ffmpeg"] = @{ version = $ff.version; sha256_archive = $ffHash; verified_upstream = [bool]$ffExpected }
 
 # 3. Optional c2patool
@@ -101,7 +94,7 @@ if ($c2 -and -not [string]::IsNullOrWhiteSpace($c2.url)) {
         if ($c2Exe) {
             New-Item -ItemType Directory -Force -Path $c2Out | Out-Null
             Copy-Item -Force $c2Exe.FullName (Join-Path $c2Out "c2patool.exe")
-            $Manifest["c2patool"] = @{ version = $c2.version; sha256_archive = $c2Hash; verified_upstream = $false }
+            $Manifest["c2patool"] = @{ version = $c2.version; sha256_archive = $c2Hash }
         }
     } catch {
         Write-Warning "Optional c2patool download skipped: $_"
