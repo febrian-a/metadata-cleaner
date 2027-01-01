@@ -38,6 +38,7 @@ if (-not $SkipToolFetch) {
 Write-Host "[build] Running source pytest suite..."
 $env:PYTHONPATH = Join-Path $ProjectRoot "src"
 $env:QT_QPA_PLATFORM = "offscreen"
+$env:PATH = "$(Join-Path $ProjectRoot 'tools\exiftool');$(Join-Path $ProjectRoot 'tools\ffmpeg');$env:PATH"
 & $VenvPy -m pytest -v
 if ($LASTEXITCODE -ne 0) { throw "Pytest suite failed! Aborting portable build." }
 

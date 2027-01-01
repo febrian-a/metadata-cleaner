@@ -39,7 +39,7 @@ function Get-UpstreamHash {
 $et = $Lock.tools.exiftool
 $etZip = Join-Path $CacheDir $et.archive_filename
 Write-Host "[fetch_tools] Downloading ExifTool $($et.version)..."
-Invoke-WebRequest -Uri $et.url -OutFile $etZip -UseBasicParsing
+Invoke-WebRequest -Uri $et.url -OutFile $etZip -UseBasicParsing curl.exe -fsSL -A "curl/8.4.0" -o $etZip $et.url
 $etHash = (Get-FileHash -Algorithm SHA256 -Path $etZip).Hash.ToLower()
 $etExpected = Get-UpstreamHash -ChecksumUrl $et.checksum_url -Filename $et.archive_filename
 if ($etExpected -and ($etHash -ne $etExpected)) {
