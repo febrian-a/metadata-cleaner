@@ -1,0 +1,5 @@
+# Build & test dependencies (required ONLY on build machine / CI runner, NOT for end users)
+-r requirements.lock.txt
+pyinstaller==6.22.3
+pytest==9.2.0
+pytest-qt==4.5.0

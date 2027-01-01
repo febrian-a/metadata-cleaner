@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "metadata-cleaner"
+version = "1.0.0"
+description = "Local-first, offline universal desktop metadata inspector and cleaner."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = {text = "MIT"}
+dependencies = [
+    "PySide6==6.12.1",
+    "pikepdf==10.21.0",
+    "Pillow==13.0.0",
+    "mutagen==1.48.1",
+    "defusedxml==0.7.1",
+    "lxml==5.3.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-qt==4.5.0",
+    "pyinstaller==6.22.3",
+]
+
+[project.scripts]
+metadata-cleaner = "metadata_cleaner.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+metadata_cleaner = ["assets/icons/*.svg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
